@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (NEVER commit .env files)
+.env
+.env.*
+!.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# Build outputs
+dist/
+client/dist/
+server/dist/
+*.tsbuildinfo
+
+# Tooling & OS
+.vercel/
+.DS_Store
+*.log

@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: ar-laser-wars-server
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install && npm run typecheck:server
+    startCommand: npm run start:server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: CLIENT_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false

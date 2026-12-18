@@ -1,0 +1,25 @@
+{
+  "name": "ar-laser-wars",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "client",
+    "server"
+  ],
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.4",
+    "socket.io": "^4.8.4"
+  },
+  "scripts": {
+    "dev": "npm --workspace=client run dev",
+    "dev:server": "npm --workspace=server run dev",
+    "start:server": "npm --workspace=server run start",
+    "build": "npm --workspace=server run build && npm --workspace=client run build",
+    "build:client": "npm --workspace=client run build",
+    "typecheck": "npm --workspace=server run typecheck && npm --workspace=client run typecheck",
+    "typecheck:server": "npm --workspace=server run typecheck",
+    "preview": "npm --workspace=client run preview"
+  }
+}

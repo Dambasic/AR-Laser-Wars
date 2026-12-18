@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian-950: #060913;
+  --color-obsidian-900: #0b1122;
+  --color-obsidian-800: #121a30;
+  --color-neon-blue: #00e5ff;
+  --color-neon-red: #ff2a55;
+  --color-hud-emerald: #10b981;
+}
+
+:root {
+  color-scheme: dark;
+  --target-size: 44px;
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 48px;
+  }
+}
+
+html,
+body {
+  min-block-size: 100dvh;
+  background-color: #060913;
+  color: #f1f5f9;
+  overflow-wrap: break-word;
+}
+
+body {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(0, 229, 255, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 88%, rgba(255, 42, 85, 0.14), transparent 42%),
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  background-attachment: fixed;
+}
+
+/* Prevent iOS Safari auto-zoom on form inputs and guarantee comfortable touch sizing */
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"]) {
+  min-block-size: var(--target-size);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: max(1rem, 1em);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Accessible high-contrast focus ring */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #00e5ff;
+  outline-offset: 2px;
+}
+
+/* Safe-area utility classes for notched mobile devices */
+.safe-top {
+  padding-top: max(0.875rem, env(safe-area-inset-top, 0px));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.875rem, env(safe-area-inset-bottom, 0px));
+}
+
+.safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}
+
+/* Tactical glass surfaces & subtle neon accents */
+.hud-panel {
+  background: linear-gradient(160deg, rgba(15, 23, 42, 0.88), rgba(8, 13, 28, 0.94));
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow:
+    0 18px 40px -18px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+}
+
+.glow-blue {
+  box-shadow:
+    0 0 24px -6px rgba(0, 229, 255, 0.45),
+    inset 0 1px 0 rgba(0, 229, 255, 0.25);
+}
+
+.glow-red {
+  box-shadow:
+    0 0 24px -6px rgba(255, 42, 85, 0.45),
+    inset 0 1px 0 rgba(255, 42, 85, 0.25);
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-screen-enter {
+  animation: screen-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Native <dialog> backdrop styling */
+dialog.hud-dialog::backdrop {
+  background: rgba(3, 6, 14, 0.78);
+  backdrop-filter: blur(6px);
+}
