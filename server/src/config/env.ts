@@ -19,7 +19,13 @@ function isValidHttpUrl(raw: string): boolean {
  * Validates backend environment variables at startup without printing secret values.
  */
 export function loadAndValidateServerEnv(): ServerEnvConfig {
-  const rawNodeEnv = (process.env.NODE_ENV ?? 'development').trim().toLowerCase();
+  const rawNodeEnv = (
+    process.env.NODE_ENV ??
+    process.env.VERCEL_ENV ??
+    'development'
+  )
+    .trim()
+    .toLowerCase();
   const nodeEnv: ServerEnvConfig['nodeEnv'] =
     rawNodeEnv === 'production'
       ? 'production'

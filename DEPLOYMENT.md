@@ -46,10 +46,9 @@
    - **Root Directory:** `.` *(keep repo root)*
    - **Framework Preset:** `Other` or `Vite` (do not override `vercel.json` commands)
 4. Before clicking Deploy, expand **Environment Variables** and add:
-   - `NODE_ENV` = `production`
    - `SUPABASE_URL` = *(your Supabase Project URL)*
    - `SUPABASE_SERVICE_ROLE_KEY` = *(your Supabase `service_role` key)*
-   - *(Leave `VITE_API_URL` and `VITE_SOCKET_URL` **unset/blank** — the frontend automatically connects same-origin to `/api/socket-io/socket.io` and `/api/health`!)*
+   - *(Note: `NODE_ENV=production` is optional on Vercel since `VERCEL_ENV` is detected automatically and `vercel.json` sets `npm install --include=dev`. Leave `VITE_API_URL` and `VITE_SOCKET_URL` **unset/blank** — the frontend automatically connects same-origin to `/api/socket-io/socket.io` and `/api/health`!)*
 5. Click **Deploy**.
 6. Once Vercel finishes and gives you your live URL (e.g., `https://ar-laser-wars.vercel.app`), go to **Vercel Project → Settings → Environment Variables**, add:
    - `CLIENT_URL` = `https://ar-laser-wars.vercel.app` *(your exact Vercel URL, no trailing slash)*
