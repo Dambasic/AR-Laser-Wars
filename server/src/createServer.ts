@@ -3,11 +3,11 @@ import { Server } from 'socket.io';
 import type {
   ClientToServerEvents,
   ServerToClientEvents,
-} from '../../shared/src/events';
-import { loadAndValidateServerEnv } from './config/env';
-import { SupabaseRepository } from './persistence/supabaseRepo';
-import { SlidingWindowRateLimiter } from './rateLimiter';
-import { RoomManager } from './roomManager';
+} from '../../shared/src/events.js';
+import { loadAndValidateServerEnv } from './config/env.js';
+import { SupabaseRepository } from './persistence/supabaseRepo.js';
+import { SlidingWindowRateLimiter } from './rateLimiter.js';
+import { RoomManager } from './roomManager.js';
 
 export interface CreateArServerOptions {
   socketPath?: string;

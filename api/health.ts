@@ -1,10 +1,15 @@
-import { loadAndValidateServerEnv } from '../server/src/config/env';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { loadAndValidateServerEnv } from '../server/src/config/env.js';
 
-export function GET() {
+export default function handler(_req: IncomingMessage, res: ServerResponse) {
   try {
     const env = loadAndValidateServerEnv();
-    return Response.json(
-      {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.end(
+      JSON.stringify({
         ok: true,
         status: 'healthy',
         service: 'ar-laser-wars-vercel-api',
@@ -13,23 +18,17 @@ export function GET() {
           env.supabaseUrl && env.supabaseServiceRoleKey,
         ),
         timestamp: new Date().toISOString(),
-      },
-      {
-        status: 200,
-        headers: {
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-        },
-      },
+      }),
     );
   } catch (err) {
-    return Response.json(
-      {
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(
+      JSON.stringify({
         ok: false,
         status: 'misconfigured',
         error: err instanceof Error ? err.message : 'Invalid server environment',
-      },
-      { status: 500 },
+      }),
     );
   }
 }

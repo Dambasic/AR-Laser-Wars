@@ -1,4 +1,4 @@
-import { createArServer } from './createServer';
+import { createArServer } from './createServer.js';
 
 const { env, server, io } = createArServer({ socketPath: '/socket.io' });
 

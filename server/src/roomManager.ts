@@ -10,7 +10,7 @@ import type {
   ServerToClientEvents,
   ShotResultPayload,
   SocketAck,
-} from '../../shared/src/events';
+} from '../../shared/src/events.js';
 import type {
   GameMode,
   MatchPlayerState,
@@ -23,8 +23,8 @@ import type {
   RoomState,
   TeamId,
   TeamScores,
-} from '../../shared/src/types';
-import type { SupabaseRepository } from './persistence/supabaseRepo';
+} from '../../shared/src/types.js';
+import type { SupabaseRepository } from './persistence/supabaseRepo.js';
 
 const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const MAX_ROOM_PLAYERS = 8;

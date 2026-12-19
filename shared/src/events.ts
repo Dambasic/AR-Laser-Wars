@@ -9,7 +9,7 @@ import type {
   RoomState,
   TeamId,
   TeamScores,
-} from './types';
+} from './types.js';
 
 export interface AckSuccess<T = unknown> {
   ok: true;

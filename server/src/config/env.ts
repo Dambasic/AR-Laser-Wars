@@ -50,16 +50,19 @@ export function loadAndValidateServerEnv(): ServerEnvConfig {
     const list = rawOrigins
       .split(',')
       .map((s) => s.trim().replace(/\/+$/, ''))
-      .filter(Boolean);
+      .filter(Boolean)
+      .map((s) => (/^https?:\/\//i.test(s) ? s : `https://${s}`))
+      .filter((s) => {
+        if (!isValidHttpUrl(s)) {
+          console.warn(`[env] Ignoring invalid CLIENT_URL entry "${s}".`);
+          return false;
+        }
+        return true;
+      });
 
-    for (const origin of list) {
-      if (!isValidHttpUrl(origin)) {
-        throw new Error(
-          `[env] Invalid CLIENT_URL/CORS_ORIGIN entry "${origin}". Must start with http:// or https://.`,
-        );
-      }
+    if (list.length > 0) {
+      allowedOrigins = list;
     }
-    allowedOrigins = list;
   } else if (nodeEnv === 'production') {
     console.warn(
       '[env] Warning: CLIENT_URL is not set in production. Set CLIENT_URL to your Vercel HTTPS URL to lock down CORS.',

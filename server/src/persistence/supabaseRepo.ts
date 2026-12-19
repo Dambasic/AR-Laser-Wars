@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import type { MatchResultSummary, RoomState } from '../../../shared/src/types';
+import type { MatchResultSummary, RoomState } from '../../../shared/src/types.js';
 
 /**
  * Backend-only Supabase persistence repository.
