@@ -19,33 +19,72 @@ export function createArServer(options: CreateArServerOptions = {}) {
   const rateLimiter = new SlidingWindowRateLimiter();
   const socketPath = options.socketPath ?? '/socket.io';
 
-  function setCorsAndSecurityHeaders(
-    req: http.IncomingMessage,
-    res: http.ServerResponse,
-  ): void {
-    const origin = req.headers.origin;
-    if (
-      origin &&
-      (env.allowedOrigins === true || env.allowedOrigins.includes(origin))
-    ) {
-      res.setHeader('Access-Control-Allow-Origin', origin);
-      res.setHeader('Vary', 'Origin');
+  const server = http.createServer();
+
+  // Normalize paths when a host proxy strips the mount prefix (e.g. /api/socket-io)
+  const normalizeEngineUrl = (req: http.IncomingMessage) => {
+    if (!req.url || socketPath === '/socket.io') return;
+    if (req.url.startsWith('/?EIO=') || req.url.startsWith('/?')) {
+      req.url = `${socketPath}${req.url}`;
+    } else if (req.url.startsWith('/socket.io')) {
+      req.url = req.url.replace(/^\/socket\.io/, socketPath);
     }
-    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'no-store');
-  }
+  };
 
-  const server = http.createServer((req, res) => {
-    setCorsAndSecurityHeaders(req, res);
+  const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
+    path: socketPath,
+    cors: {
+      origin: (origin, callback) => {
+        if (!origin || env.allowedOrigins === true) {
+          callback(null, true);
+          return;
+        }
+        const normalized = origin.replace(/\/+$/, '');
+        if (env.allowedOrigins.includes(normalized)) {
+          callback(null, true);
+          return;
+        }
+        // Always allow Vercel preview/production subdomains if origin uses HTTPS on .vercel.app
+        try {
+          const parsed = new URL(origin);
+          if (parsed.protocol === 'https:' && parsed.hostname.endsWith('.vercel.app')) {
+            callback(null, true);
+            return;
+          }
+        } catch {
+          // Ignore malformed origin
+        }
+        callback(new Error('CORS origin not allowed'), false);
+      },
+      methods: ['GET', 'POST'],
+      credentials: true,
+    },
+    maxHttpBufferSize: 16_384,
+    perMessageDeflate: false,
+    pingInterval: 10000,
+    pingTimeout: 15000,
+  });
 
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
+  const roomManager = new RoomManager(io, repo);
+
+  server.prependListener('upgrade', (req) => {
+    normalizeEngineUrl(req);
+  });
+
+  server.prependListener('request', (req, res) => {
+    normalizeEngineUrl(req);
+
+    const reqPath = (req.url ?? '/').split('?')[0];
+    const isSocketUpgrade =
+      req.headers.upgrade?.toLowerCase() === 'websocket' ||
+      (req.url ?? '').includes('EIO=');
+
+    if (isSocketUpgrade || reqPath.startsWith(socketPath)) {
       return;
     }
 
-    const reqPath = (req.url ?? '/').split('?')[0];
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
 
     if ((reqPath === '/health' || reqPath === '/api/health') && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -77,29 +116,9 @@ export function createArServer(options: CreateArServerOptions = {}) {
       return;
     }
 
-    // Let Socket.IO handle upgrade / socketPath requests without early 404
-    if (reqPath.startsWith(socketPath)) {
-      return;
-    }
-
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Not Found' }));
   });
-
-  const io = new Server<ClientToServerEvents, ServerToClientEvents>(server, {
-    path: socketPath,
-    cors: {
-      origin: env.allowedOrigins,
-      methods: ['GET', 'POST'],
-      credentials: true,
-    },
-    maxHttpBufferSize: 16_384,
-    perMessageDeflate: false,
-    pingInterval: 10000,
-    pingTimeout: 15000,
-  });
-
-  const roomManager = new RoomManager(io, repo);
 
   io.on('connection', (socket) => {
     socket.on('error', (err) => {

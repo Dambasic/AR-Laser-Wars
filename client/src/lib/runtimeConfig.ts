@@ -43,14 +43,14 @@ export function getRuntimeConfig(): FrontendRuntimeConfig {
     (window.location.hostname === 'localhost' ||
       window.location.hostname === '127.0.0.1');
 
-  // Same-origin Vercel Functions deployment uses /api/socket-io/socket.io + WebSocket-only transport
+  // Same-origin Vercel Functions deployment uses /api/socket-io + WebSocket-only transport
   const isSameOriginVercel = !socketUrl && isProd && !isLocalHost;
 
   return {
     isProd,
     apiUrl,
     socketUrl,
-    socketPath: isSameOriginVercel ? '/api/socket-io/socket.io' : '/socket.io',
+    socketPath: isSameOriginVercel ? '/api/socket-io' : '/socket.io',
     useWebSocketOnly: isSameOriginVercel,
     supabaseUrl,
     supabaseAnonKey,
